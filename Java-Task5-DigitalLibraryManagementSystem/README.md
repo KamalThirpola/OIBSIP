@@ -22,6 +22,8 @@ A web-based digital library built with Java 17, Spring Boot, Spring Security, Th
 - Return an issued book.
 - View personal loans, due dates and calculated overdue fines.
 - Join the advance-booking queue when no copy is available.
+- Claim a READY reservation to convert the reserved copy into a 14-day loan.
+- Cancel a WAITING or READY reservation; cancelling a READY reservation releases its allocated copy to the next waiting member, if any.
 - Submit a contact/query message.
 
 ### Business rules
@@ -33,6 +35,8 @@ A web-based digital library built with Java 17, Spring Boot, Spring Security, Th
 - A book's quantity cannot be reduced below the number of copies currently issued.
 - A book cannot be deleted while copies are issued.
 - A member cannot create duplicate active reservations for the same book.
+- A reservation can only be claimed by its owner and only after it reaches READY.
+- Claiming a READY reservation does not decrement inventory twice; cancelling it returns the allocated copy to availability or the next waiting member.
 - Form POST requests retain Spring Security CSRF protection.
 
 ## Technology stack
@@ -157,7 +161,7 @@ The integration test uses a unique ISBN per run so it does not conflict with the
 | Issue book and record due date | Issue action; 14-day loan period |
 | Return book and update availability | Member return action |
 | Automatically calculate overdue fines | Calculated at return time |
-| Advance booking | Reservation queue when no copy is available |
+| Advance booking | Queue, ready status, member claim and cancellation workflow |
 | Contact/query form | Stored message and admin inbox |
 | Java web application and SQL database | Spring Boot + Thymeleaf + MySQL/JPA |
 
@@ -170,7 +174,7 @@ The integration test uses a unique ISBN per run so it does not conflict with the
 
 ## Submission checklist
 
-- [ ] Run `mvn -B clean verify` successfully.
+- [ ] Run `mvn -B clean verify` successfully (including reservation claim/cancellation integration tests).
 - [ ] Run the app against MySQL and confirm the catalogue loads.
 - [ ] Demonstrate admin login, book CRUD, members, loans, fines and contact inbox.
 - [ ] Demonstrate member registration/login, search, issue, return and advance booking.
