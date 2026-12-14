@@ -1,0 +1,7 @@
+package com.oasis.library.config;
+import com.oasis.library.repository.UserRepository;import org.springframework.context.annotation.*;import org.springframework.security.core.userdetails.*;import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;import org.springframework.security.crypto.password.PasswordEncoder;import org.springframework.security.web.SecurityFilterChain;import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+@Configuration public class SecurityConfig{
+@Bean PasswordEncoder passwordEncoder(){return new BCryptPasswordEncoder();}
+@Bean UserDetailsService userDetailsService(UserRepository users){return username->users.findByUsername(username).map(u->User.withUsername(u.getUsername()).password(u.getPassword()).roles(u.getRole()).disabled(!u.isEnabled()).build()).orElseThrow(()->new UsernameNotFoundException("Account not found"));}
+@Bean SecurityFilterChain securityFilterChain(HttpSecurity http)throws Exception{return http.authorizeHttpRequests(a->a.requestMatchers("/","/catalog","/login","/register","/css/**","/contact","/error").permitAll().requestMatchers("/admin/**").hasRole("ADMIN").anyRequest().authenticated()).formLogin(f->f.loginPage("/login").defaultSuccessUrl("/after-login",true).permitAll()).logout(l->l.logoutSuccessUrl("/").permitAll()).build();}
+}
