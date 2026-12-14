@@ -97,13 +97,14 @@ From the Digital Library project folder:
 
 ```bash
 docker compose up -d
+docker compose ps
 cd app
 mvn spring-boot:run
 ```
 
 Open **http://localhost:8080**.
 
-Docker Compose creates the `digital_library` database and a dedicated `library` database user. The local-development database password is configurable with the `DB_PASSWORD` environment variable. Change development credentials before using this application outside a local machine.
+Docker Compose creates the `digital_library` database and a dedicated `library` database user. It maps host port `3307` to MySQL container port `3306` so it can run alongside a local MySQL service already using `3306`. The Spring Boot default JDBC URL therefore uses `localhost:3307`. The local-development database password is configurable with the `DB_PASSWORD` environment variable. Change development credentials before using this application outside a local machine. If port `3307` is also occupied, choose another free host port in `docker-compose.yml` and update the JDBC URL to match.
 
 ## Run with an existing MySQL server
 
@@ -111,7 +112,7 @@ Create a database and user, then configure these environment variables before st
 
 | Variable | Default |
 |---|---|
-| `DB_URL` | `jdbc:mysql://localhost:3306/digital_library?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `DB_URL` | `jdbc:mysql://localhost:3307/digital_library?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` (Docker Compose default) |
 | `DB_USERNAME` | `library` |
 | `DB_PASSWORD` | `library_dev_password` |
 | `LIBRARY_ADMIN_USERNAME` | `admin` |
