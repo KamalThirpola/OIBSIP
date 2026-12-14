@@ -9,7 +9,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-library_dev_password}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_change_me}
     ports:
-      - "3306:3306"
+      - "3307:3306"
     volumes:
       - digital-library-mysql-data:/var/lib/mysql
     healthcheck:
