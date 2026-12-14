@@ -1,0 +1,3 @@
+package com.oasis.library.domain;
+import jakarta.persistence.*;import java.time.LocalDateTime;
+@Entity public class BookReservation{@Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;@ManyToOne(optional=false) private LibraryUser member;@ManyToOne(optional=false) private Book book;private LocalDateTime createdAt=LocalDateTime.now();private String status="WAITING";public Long getId(){return id;}public LibraryUser getMember(){return member;}public void setMember(LibraryUser v){member=v;}public Book getBook(){return book;}public void setBook(Book v){book=v;}public LocalDateTime getCreatedAt(){return createdAt;}public String getStatus(){return status;}public void setStatus(String v){status=v;}}
