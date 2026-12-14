@@ -1,1 +1,27 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org"><head><title>My Library</title><link rel="stylesheet" href="/css/style.css"></head><body><main><h1>My loans</h1><table><tr><th>Book</th><th>Due</th><th>Fine</th><th></th></tr><tr th:each="l:${loans}"><td th:text="${l.book.title}"></td><td th:text="${l.dueDate}"></td><td th:text="${l.fineAmount}"></td><td><form th:if="${l.returnedAt==null}" th:action="@{/loans/{id}/return(id=${l.id})}" method="post"><button>Return</button></form></td></tr></table><h2>Advance bookings</h2><p th:each="r:${reservations}" th:text="${r.book.title+' - '+r.status}"></p><a href="/catalog">Catalogue</a></main></body></html>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>My Library</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<nav><a href="/catalog">Digital Library</a><a href="/my-library">My Library</a><form th:action="@{/logout}" method="post"><button type="submit">Logout</button></form></nav>
+<main>
+<h1>My Library</h1>
+<p th:if="${success}" th:text="${success}"></p><p th:if="${error}" th:text="${error}" class="error"></p>
+<h2>My issued books</h2>
+<table><thead><tr><th>Book</th><th>Borrowed</th><th>Due date</th><th>Returned</th><th>Fine</th><th>Action</th></tr></thead><tbody>
+<tr th:each="loan : ${loans}">
+<td th:text="${loan.book.title}"></td><td th:text="${loan.borrowedAt}"></td><td th:text="${loan.dueDate}"></td>
+<td th:text="${loan.returnedAt != null ? loan.returnedAt : 'Not returned'}"></td>
+<td th:text="'₹' + ${loan.fineAmount} + (${loan.finePaid} ? ' (paid)' : ' (unpaid)')"></td>
+<td><form th:if="${loan.returnedAt == null}" th:action="@{/loans/{id}/return(id=${loan.id})}" method="post"><button type="submit">Return book</button></form><span th:if="${loan.returnedAt != null}">Completed</span></td>
+</tr><tr th:if="${#lists.isEmpty(loans)}"><td colspan="6">You have no borrowing history yet.</td></tr>
+</tbody></table>
+<h2>Advance bookings</h2><p>When a reserved copy is returned, its reservation becomes READY. Claim it here to start your 14-day loan.</p>
+<table><thead><tr><th>Book</th><th>Requested</th><th>Status</th><th>Action</th></tr></thead><tbody>
+<tr th:each="reservation : ${reservations}">
+<td th:text="${reservation.book.title}"></td><td th:text="${reservation.createdAt}"></td><td th:text="${reservation.status}"></td><td>
+<form th:if="${reservation.status == 'READY'}" th:action="@{/reservations/{id}/claim(id=${reservation.id})}" method="post"><button type="submit">Claim book</button></form>
+<form th:if="${reservation.status == 'WAITING' or reservation.status == 'READY'}" th:action="@{/reservations/{id}/cancel(id=${reservation.id})}" method="post"><button type="submit">Cancel booking</button></form>
+<span th:if="${reservation.status == 'CLAIMED'}">Issued to you</span><span th:if="${reservation.status == 'CANCELLED'}">Cancelled</span></td>
+</tr><tr th:if="${#lists.isEmpty(reservations)}"><td colspan="4">You have no advance bookings.</td></tr>
+</tbody></table><p><a href="/catalog">Browse catalogue</a></p>
+</main></body></html>
