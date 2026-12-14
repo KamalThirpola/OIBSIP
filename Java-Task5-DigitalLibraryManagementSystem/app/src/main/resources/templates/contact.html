@@ -1,1 +1,21 @@
-<!doctype html><html><head><title>Contact</title><link rel="stylesheet" href="/css/style.css"></head><body><main class="narrow"><h1>Contact / Query</h1><form action="/contact" method="post"><label>Name<input name="senderName" required></label><label>Email<input name="email" type="email" required></label><label>Message<textarea name="message" required></textarea></label><button>Send</button></form></main></body></html>
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Contact | Digital Library</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<main class="narrow">
+    <h1>Contact / Query</h1>
+    <p th:if="${success}" th:text="${success}"></p>
+    <p th:if="${error}" th:text="${error}" class="error"></p>
+    <form th:action="@{/contact}" method="post">
+        <label>Name<input name="senderName" maxlength="120" required></label>
+        <label>Email<input name="email" type="email" maxlength="254" required></label>
+        <label>Message<textarea name="message" maxlength="1200" required></textarea></label>
+        <button type="submit">Send query</button>
+    </form>
+    <a href="/catalog">Back to catalogue</a>
+</main>
+</body>
+</html>
