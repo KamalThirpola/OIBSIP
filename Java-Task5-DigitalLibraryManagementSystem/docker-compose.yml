@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: digital-library-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: digital_library
+      MYSQL_USER: library
+      MYSQL_PASSWORD: ${DB_PASSWORD:-library_dev_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local_root_change_me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - digital-library-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-local_root_change_me}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  digital-library-mysql-data:
