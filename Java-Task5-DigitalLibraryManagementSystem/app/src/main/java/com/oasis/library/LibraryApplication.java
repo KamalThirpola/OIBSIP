@@ -1,8 +1,56 @@
 package com.oasis.library;
-import com.oasis.library.domain.*;import com.oasis.library.repository.*;import org.springframework.boot.*;import org.springframework.boot.autoconfigure.SpringBootApplication;import org.springframework.context.annotation.Bean;import org.springframework.security.crypto.password.PasswordEncoder;
-@SpringBootApplication public class LibraryApplication {
- public static void main(String[] a){SpringApplication.run(LibraryApplication.class,a);}
- @Bean CommandLineRunner init(UserRepository users,BookRepository books,PasswordEncoder enc){return a->{
- if(users.findByUsername("admin").isEmpty()){LibraryUser u=new LibraryUser();u.setUsername(System.getenv().getOrDefault("LIBRARY_ADMIN_USERNAME","admin"));u.setFullName("Library Administrator");u.setPassword(enc.encode(System.getenv().getOrDefault("LIBRARY_ADMIN_PASSWORD","ChangeMe123!")));u.setRole("ADMIN");users.save(u);}
- if(books.count()==0){String[][] seed={{"Clean Code","Robert C. Martin","9780132350884","Software"},{"Effective Java","Joshua Bloch","9780134685991","Software"},{"The Pragmatic Programmer","David Thomas","9780135957059","Software"},{"Atomic Habits","James Clear","9780735211292","Self Help"}};for(String[] x:seed){Book b=new Book();b.setTitle(x[0]);b.setAuthor(x[1]);b.setIsbn(x[2]);b.setCategory(x[3]);b.setQuantity(4);b.setAvailableCopies(4);books.save(b);}}
- };}}
+
+import com.oasis.library.domain.Book;
+import com.oasis.library.domain.LibraryUser;
+import com.oasis.library.repository.BookRepository;
+import com.oasis.library.repository.UserRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+@SpringBootApplication
+public class LibraryApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(LibraryApplication.class, args);
+    }
+
+    @Bean
+    CommandLineRunner init(UserRepository users, BookRepository books, PasswordEncoder encoder) {
+        return args -> {
+            String adminUsername = System.getenv().getOrDefault("LIBRARY_ADMIN_USERNAME", "admin");
+            String adminPassword = System.getenv().getOrDefault("LIBRARY_ADMIN_PASSWORD", "ChangeMe123!");
+
+            if (users.findByUsername(adminUsername).isEmpty()) {
+                LibraryUser admin = new LibraryUser();
+                admin.setUsername(adminUsername);
+                admin.setFullName("Library Administrator");
+                admin.setPassword(encoder.encode(adminPassword));
+                admin.setRole("ADMIN");
+                users.save(admin);
+            }
+
+            if (books.count() == 0) {
+                String[][] seedBooks = {
+                    {"Clean Code", "Robert C. Martin", "9780132350884", "Software"},
+                    {"Effective Java", "Joshua Bloch", "9780134685991", "Software"},
+                    {"The Pragmatic Programmer", "David Thomas", "9780135957059", "Software"},
+                    {"Atomic Habits", "James Clear", "9780735211292", "Self Help"}
+                };
+
+                for (String[] seed : seedBooks) {
+                    Book book = new Book();
+                    book.setTitle(seed[0]);
+                    book.setAuthor(seed[1]);
+                    book.setIsbn(seed[2]);
+                    book.setCategory(seed[3]);
+                    book.setQuantity(4);
+                    book.setAvailableCopies(4);
+                    books.save(book);
+                }
+            }
+        };
+    }
+}
