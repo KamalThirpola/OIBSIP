@@ -1,39 +1,39 @@
-name: Library Management CI
+name: Digital Library Java CI
 
 on:
   push:
-    branches: [main, feature/library-backend]
+    branches: [main]
+    paths:
+      - "Java-Task5-DigitalLibraryManagementSystem/**"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
+    paths:
+      - "Java-Task5-DigitalLibraryManagementSystem/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  backend:
+  java-tests:
+    name: Build and test Spring Boot application
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Java-Task5-DigitalLibraryManagementSystem/app
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22.12.0"
-      - name: Install backend dependencies
-        working-directory: backend
-        run: npm install
-      - name: Verify seed data
-        working-directory: backend
-        run: npm run seed
-      - name: Run backend tests
-        working-directory: backend
-        run: npm test
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-  frontend:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
         with:
-          node-version: "22.12.0"
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm install
-      - name: Build Angular application
-        working-directory: frontend
-        run: npm run build
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: Java-Task5-DigitalLibraryManagementSystem/app/pom.xml
+
+      - name: Run tests and package application
+        run: mvn --batch-mode --no-transfer-progress clean verify
