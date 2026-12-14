@@ -1,0 +1,6 @@
+package com.oasis.library.domain;
+import jakarta.persistence.*;import java.math.BigDecimal;import java.time.LocalDate;
+@Entity public class Loan{
+@Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;@ManyToOne(optional=false) private LibraryUser member;@ManyToOne(optional=false) private Book book;private LocalDate borrowedAt;private LocalDate dueDate;private LocalDate returnedAt;private BigDecimal fineAmount=BigDecimal.ZERO;private boolean finePaid=true;
+public Long getId(){return id;}public LibraryUser getMember(){return member;}public void setMember(LibraryUser v){member=v;}public Book getBook(){return book;}public void setBook(Book v){book=v;}public LocalDate getBorrowedAt(){return borrowedAt;}public void setBorrowedAt(LocalDate v){borrowedAt=v;}public LocalDate getDueDate(){return dueDate;}public void setDueDate(LocalDate v){dueDate=v;}public LocalDate getReturnedAt(){return returnedAt;}public void setReturnedAt(LocalDate v){returnedAt=v;}public BigDecimal getFineAmount(){return fineAmount;}public void setFineAmount(BigDecimal v){fineAmount=v;}public boolean isFinePaid(){return finePaid;}public void setFinePaid(boolean v){finePaid=v;}public boolean isOverdue(){return returnedAt==null&&LocalDate.now().isAfter(dueDate);}
+}
