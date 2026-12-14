@@ -1,4 +1,4 @@
-# Library Management System
+# Digital Library Management System
 
 A full-stack Library Management System built using **Angular, TypeScript, Node.js, and Express.js**. The application allows library members to browse books, borrow and return books, and track their active loans. Librarians can manage and monitor all active loans.
 
