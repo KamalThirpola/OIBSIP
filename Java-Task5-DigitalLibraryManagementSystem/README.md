@@ -1,258 +1,185 @@
 # Digital Library Management System
 
-**OASIS INFOBYTE — Java Development | Task 5 (project mapping)**
+**OASIS INFOBYTE — Java Development | Task 5**
 
-A full-stack library-management demonstration with an Angular frontend and a Node.js/Express REST API. Members can browse and search a book catalogue, borrow available books, view their active loans and return books. A librarian view lists all active loans and allows books to be marked as returned.
+A web-based digital library built with Java 17, Spring Boot, Spring Security, Thymeleaf, Spring Data JPA and MySQL. H2 is used for automated tests.
 
-> **Important task-alignment note:** The current source code in this folder uses **Angular, TypeScript, Node.js and Express.js with in-memory data**, not the Java + Servlets/JSP or Spring Boot + MySQL/SQLite stack specified for OASIS INFOBYTE Java Development Task 5. It also does not yet implement several Task 5 requirements, including admin book CRUD, fine payment management, advance booking, member registration/login and the contact/query form. This README documents the implementation that is actually present; it does not claim those missing requirements are complete.
+## Implemented modules
 
-## Current features
+### Admin
+- Secure administrator sign-in and role-protected admin pages.
+- Add, edit and delete books.
+- View active issued books and due dates.
+- View registered members and enable/disable member accounts.
+- Review unpaid overdue fines and mark them as paid.
+- Review contact/query messages and mark them resolved.
 
-### Book catalogue
-- Display a seeded catalogue of 10 sample books.
-- Search by book title or author.
-- Show total copies and currently available copies.
-- Display availability status.
+### Member
+- Register and sign in with a member account.
+- Browse the book catalogue and filter by category.
+- Search books by title or author.
+- Issue an available book and receive a 14-day due date.
+- Return an issued book.
+- View personal loans, due dates and calculated overdue fines.
+- Join the advance-booking queue when no copy is available.
+- Submit a contact/query message.
 
-### Member workflow
-- Select one of the seeded mock users.
-- Borrow an available book.
-- View active loans, borrowed date and due date.
-- See an overdue indicator.
-- Return a borrowed book.
-- Enforce a maximum of 3 active loans per member.
-- Set a 14-day loan period.
+### Business rules
+- Passwords are stored using BCrypt through Spring Security.
+- Admin routes require the ADMIN role; member pages require authentication.
+- A member can have at most three active loans.
+- A member cannot return another member's loan or return the same loan twice.
+- The library charges ₹5 for each overdue day, calculated when a book is returned.
+- A book's quantity cannot be reduced below the number of copies currently issued.
+- A book cannot be deleted while copies are issued.
+- A member cannot create duplicate active reservations for the same book.
+- Form POST requests retain Spring Security CSRF protection.
 
-### Librarian workflow
-- Switch to the seeded librarian mock user.
-- View all active loans and the associated member and book.
-- See due dates and overdue status.
-- Mark an active loan as returned.
-
-### Backend rules
-- Reject borrowing when the selected user is not a member.
-- Reject borrowing when no copy is available.
-- Prevent a member from returning another member's loan.
-- Prevent returning the same loan more than once.
-- Restrict the all-active-loans endpoint to the librarian role.
-- Protect the last available copy against overlapping borrow requests in the single-process in-memory implementation.
-
-## Technology Stack — current implementation
+## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | Angular |
-| Frontend language | TypeScript |
-| Backend runtime | Node.js |
-| Backend framework | Express.js |
-| API style | REST |
-| Data storage | In-memory JavaScript data store |
-| Testing | Node.js built-in test runner |
-| Package manager | npm |
+| Language | Java 17 |
+| Backend | Spring Boot 3.3.5 |
+| Security | Spring Security, BCrypt |
+| UI | Thymeleaf, HTML, CSS |
+| Persistence | Spring Data JPA / Hibernate |
+| Database | MySQL 8+ |
+| Automated test database | H2 |
+| Build | Maven |
 
-## Project Structure
+## Project structure
 
 ```text
 Java-Task5-DigitalLibraryManagementSystem/
-├── .github/workflows/ci.yml
-├── backend/
-│   ├── src/
-│   │   ├── data/store.js
-│   │   ├── routes/
-│   │   │   ├── bookRoutes.js
-│   │   │   ├── loanRoutes.js
-│   │   │   └── userRoutes.js
-│   │   └── services/
-│   │       ├── bookService.js
-│   │       └── loanService.js
-│   ├── test/api.test.js
-│   ├── seed.js
-│   ├── server.js
-│   └── package.json
-├── frontend/
-│   ├── src/app/
-│   │   ├── app.component.ts
-│   │   ├── app.config.ts
-│   │   └── library-api.service.ts
-│   ├── src/index.html
-│   ├── src/main.ts
-│   ├── src/styles.css
-│   ├── angular.json
-│   └── package.json
-├── .gitignore
+├── app/
+│   ├── pom.xml
+│   └── src/
+│       ├── main/
+│       │   ├── java/com/oasis/library/
+│       │   │   ├── config/
+│       │   │   ├── domain/
+│       │   │   ├── repository/
+│       │   │   ├── service/
+│       │   │   └── web/
+│       │   └── resources/
+│       │       ├── templates/
+│       │       ├── static/css/
+│       │       └── application.properties
+│       └── test/
+│           ├── java/com/oasis/library/
+│           └── resources/application-test.properties
+├── docker-compose.yml
 └── README.md
 ```
 
+The older Angular/Node demonstration remains in the `frontend/` and `backend/` folders for reference. **Run and submit the Java application in `app/` for the Java Development track.**
+
 ## Prerequisites
 
-- Node.js compatible with the Angular CLI version in `frontend/package.json`
-- npm
-- Visual Studio Code
-- Git
+- JDK 17
+- Maven 3.8+
+- Docker Desktop with Docker Compose, or a local MySQL 8+ server
+- VS Code / IntelliJ IDEA
 
-Check the installed versions:
-
-```bash
-node -v
-npm -v
-```
-
-## Run locally
-
-Run the backend and frontend in separate VS Code terminals.
-
-### 1. Start the backend
+Verify:
 
 ```bash
-cd backend
-npm install
-npm run dev
+java -version
+mvn -version
+docker --version
+docker compose version
 ```
 
-The API starts at:
+## Run with Docker Compose (recommended)
 
-```text
-http://localhost:5000
-```
-
-You can check the root endpoint at `http://localhost:5000/`.
-
-### 2. Start the Angular frontend
-
-In a second terminal:
+From the Digital Library project folder:
 
 ```bash
-cd frontend
-npm install
-npm start
+docker compose up -d
+cd app
+mvn spring-boot:run
 ```
 
-Open:
+Open **http://localhost:8080**.
 
-```text
-http://localhost:4200
-```
+Docker Compose creates the `digital_library` database and a dedicated `library` database user. The local-development database password is configurable with the `DB_PASSWORD` environment variable. Change development credentials before using this application outside a local machine.
 
-The frontend calls the API at `http://localhost:5000/api`. Keep both processes running while using the application.
+## Run with an existing MySQL server
 
-## Mock users
+Create a database and user, then configure these environment variables before starting the app:
 
-The application uses a dropdown to switch between these seeded users. This is a demonstration role selector, not authentication.
-
-| ID | Display name | Role |
-|---|---|---|
-| U001 | Library Admin | Librarian |
-| U002 | Alex Member | Member |
-| U003 | Sam Member | Member |
-
-## API endpoints
-
-Base URL: `http://localhost:5000/api`
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/books` | List books; optional `?search=` filters by title or author |
-| GET | `/books/:id` | Get one book and its available-copy count |
-| GET | `/users` | List mock users |
-| POST | `/loans` | Borrow a book using `memberId` and `bookId` |
-| GET | `/loans/member/:memberId` | Get a member's active loans |
-| GET | `/loans/active?userId=U001` | Get all active loans; librarian role required |
-| PATCH | `/loans/:loanId/return` | Return a loan using `actorId` |
-
-### Example: borrow a book
-
-```http
-POST /api/loans
-Content-Type: application/json
-```
-
-```json
-{
-  "memberId": "U002",
-  "bookId": "B001"
-}
-```
-
-### Example: return a book
-
-```http
-PATCH /api/loans/L0001/return
-Content-Type: application/json
-```
-
-```json
-{
-  "actorId": "U002"
-}
-```
-
-## Tests and build
-
-Run backend tests:
-
-```bash
-cd backend
-npm test
-```
-
-Build the Angular frontend:
-
-```bash
-cd frontend
-npm run build
-```
-
-The repository includes a GitHub Actions workflow for backend checks and the frontend build. Check the Actions tab for the latest run result.
-
-## OASIS INFOBYTE Java Development Task 5 — requirement gap
-
-The PDF describes a Java-based web library system using **Java (Servlets/JSP or Spring Boot), MySQL or SQLite, and HTML/CSS**. The requested modules and current status are:
-
-| Task 5 requirement in the PDF | Current project status |
+| Variable | Default |
 |---|---|
-| Admin login | Not implemented; role is selected from a mock-user dropdown |
-| Add, edit and delete books | Not implemented; catalogue is seeded in source code |
-| View issued books and due dates | Partially implemented through librarian active-loans view |
-| Manage registered member accounts | Not implemented; users are fixed mock users |
-| Fine management and mark fines paid | Not implemented |
-| User registration and login | Not implemented |
-| Browse catalogue by category | Category filtering is not implemented |
-| Search by title or author | Implemented |
-| Issue book and record due date | Implemented; due date is 14 days after borrowing |
-| Return book and update availability | Implemented |
-| Automatically calculate overdue fines | Not implemented; overdue status is displayed only |
-| Advance booking for an issued book | Not implemented |
-| Contact/query form stored for admin | Not implemented |
-| Required Java + Servlet/JSP or Spring Boot stack and SQL database | Not met by current Angular/Node.js in-memory implementation |
+| `DB_URL` | `jdbc:mysql://localhost:3306/digital_library?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `DB_USERNAME` | `library` |
+| `DB_PASSWORD` | `library_dev_password` |
+| `LIBRARY_ADMIN_USERNAME` | `admin` |
+| `LIBRARY_ADMIN_PASSWORD` | `ChangeMe123!` |
 
-**Do not submit this current version as a fully completed Java Development Task 5.** To align it with the PDF, the implementation needs to be migrated/rebuilt with Java Servlets/JSP or Spring Boot and MySQL/SQLite, and the missing features above need to be added and tested.
+For PowerShell, for example:
 
-## Data and security limitations
+```powershell
+$env:DB_USERNAME="library"
+$env:DB_PASSWORD="your-local-db-password"
+$env:LIBRARY_ADMIN_USERNAME="admin"
+$env:LIBRARY_ADMIN_PASSWORD="set-a-strong-admin-password"
+cd app
+mvn spring-boot:run
+```
 
-- Books, users and loans are stored in process memory.
-- Data resets when the backend process restarts.
-- The mock-user selector is not a login or authentication system.
-- No persistent database, fine ledger, advance-reservation queue or contact-message store is included.
-- The last-copy concurrency protection applies to this single-process in-memory implementation; it is not a substitute for database transactions in a multi-instance deployment.
+The application creates the configured admin account on first startup if it does not already exist. The default admin credentials are for local demonstration only; set `LIBRARY_ADMIN_PASSWORD` before running the application and do not use the default password in a shared or deployed environment.
 
-## Submission preparation checklist
+## Run automated tests
 
-- [ ] Confirm the project folder name follows the OIBSIP naming convention.
-- [ ] Install dependencies and run the backend.
-- [ ] Run the frontend and demonstrate member and librarian workflows.
-- [ ] Run backend tests and build the frontend.
-- [ ] Add genuine screenshots of the running application to this folder.
+The test profile uses an isolated in-memory H2 database. MySQL is not required for the test command.
+
+```bash
+cd app
+mvn -B clean verify
+```
+
+The integration test uses a unique ISBN per run so it does not conflict with the seeded catalogue.
+
+## OASIS INFOBYTE Task 5 checklist
+
+| Requirement | Implementation |
+|---|---|
+| Admin login | Spring Security login with ADMIN role |
+| Add, edit and delete books | Admin book management |
+| View issued books and due dates | Admin active-loans page |
+| Manage member accounts | Admin member list and enable/disable |
+| Fine management | ₹5/day overdue fine and mark-paid action |
+| User registration and login | Member registration and Spring Security login |
+| Browse catalogue by category | Category filter |
+| Search by title or author | Catalogue search |
+| Issue book and record due date | Issue action; 14-day loan period |
+| Return book and update availability | Member return action |
+| Automatically calculate overdue fines | Calculated at return time |
+| Advance booking | Reservation queue when no copy is available |
+| Contact/query form | Stored message and admin inbox |
+| Java web application and SQL database | Spring Boot + Thymeleaf + MySQL/JPA |
+
+## Important behavior and limitations
+
+- A fine is finalized when the member returns the overdue book; the current admin unpaid-fines view therefore lists returned loans with unpaid fines.
+- Advance bookings are queued and the first waiting reservation is marked READY when a copy is returned. The member-facing page currently displays reservation status; it does not yet provide a dedicated reservation-cancellation or claim-expiry workflow.
+- MySQL schema generation is configured with Hibernate `ddl-auto=update` for this internship demo. For production, use managed schema migrations and review database permissions.
+- The application is intended for local demonstration. Configure strong credentials and HTTPS before any public deployment.
+
+## Submission checklist
+
+- [ ] Run `mvn -B clean verify` successfully.
+- [ ] Run the app against MySQL and confirm the catalogue loads.
+- [ ] Demonstrate admin login, book CRUD, members, loans, fines and contact inbox.
+- [ ] Demonstrate member registration/login, search, issue, return and advance booking.
+- [ ] Add genuine screenshots of the running Java application.
 - [ ] Record an end-to-end demo video with the required 2-second title card.
 - [ ] Post the demo video on LinkedIn, tag Oasis Infobyte and include `#oasisinfobyte`.
 - [ ] Complete peer evaluation and submit the OIBSIP repository link using the provided form.
 
 ## Author
 
-**Kamal Thirpola**
-
-- GitHub: https://github.com/KamalThirpola
-- OIBSIP repository: https://github.com/KamalThirpola/OIBSIP
-
----
-
-**OASIS INFOBYTE — Java Development | Task 5: Digital Library Management System (current implementation is not yet Java-task compliant)**
+**Kamal Thirpola**  
+GitHub: https://github.com/KamalThirpola  
+Repository: https://github.com/KamalThirpola/OIBSIP
