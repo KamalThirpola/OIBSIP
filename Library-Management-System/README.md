@@ -342,4 +342,4 @@ Project Repository: https://github.com/KamalThirpola/library-management-system
 
 ---
 
-**Library Management System – Software Engineer Intern Assignment**
+
